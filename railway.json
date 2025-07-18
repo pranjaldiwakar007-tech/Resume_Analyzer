@@ -1,0 +1,10 @@
+{
+    "build": {
+      "env": "python",
+      "buildCommand": "pip install -r requirements.txt"
+    },
+    "deploy": {
+      "startCommand": "streamlit run App.py --server.port $PORT"
+    }
+  }
+  

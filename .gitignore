@@ -1,0 +1,35 @@
+# 🔐 Sensitive
+.env
+*.env
+
+# 🧪 Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+
+# 📁 Resume Uploads & Generated PDFs
+/Uploaded_Resumes/
+/Generated_Resumes/
+
+# 🔧 Streamlit & Config
+.streamlit/
+secrets.toml
+
+# 💻 OS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# 🔍 Logs & Misc
+*.log
+*.sqlite3
+*.db
+
+# 🐳 (Optional) Docker
+Dockerfile
+docker-compose.yml
+
+# 📝 Virtual Env (if not using Poetry/pipenv)
+.venv/
+venv/
+ENV/
+env/
