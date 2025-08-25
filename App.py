@@ -6,7 +6,7 @@ import spacy
 import re
 import pdfkit
 import os
-from resume_evaluator import evaluate_resume, show_radar_chart  # assuming you've placed evaluator in a separate file
+from resume_evaluator import evaluate_resume, show_radar_chart  
 from dotenv import load_dotenv
 from passlib.context import CryptContext
 from sqlalchemy import create_engine
@@ -151,84 +151,53 @@ def course_recommender(course_list):
 
 
 #CONNECT TO DATABASE
-
-connection = pymysql.connect(host='localhost',user='root',password='Bhakbe@007',db='cv')
-cursor = connection.cursor()
-
-def insert_data(name,email,res_score,timestamp,no_of_pages,reco_field,cand_level,skills,recommended_skills,courses):
+def insert_data(cursor, connection, name, email, res_score, timestamp, no_of_pages, reco_field, cand_level, skills, recommended_skills, courses):
     DB_table_name = 'user_data'
-    insert_sql = "insert into " + DB_table_name + """
-    values (0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
-    rec_values = (name, email, str(res_score), timestamp,str(no_of_pages), reco_field, cand_level, skills,recommended_skills,courses)
+    insert_sql = "insert into " + DB_table_name + " values (0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"
+    rec_values = (name, email, str(res_score), timestamp, str(no_of_pages), reco_field, cand_level, skills, recommended_skills, courses)
     cursor.execute(insert_sql, rec_values)
     connection.commit()
+
 
 st.set_page_config(
    page_title="AI Resume Analyzer",
    page_icon='./Logo/Resume_logo.jpg',
 )
 
+import os
+import pymysql
+from dotenv import load_dotenv
+
 def initialize_database():
-    # Step 1: Connect without DB and create it if needed
-    temp_conn = pymysql.connect(host='localhost', user='root', password='Bhakbe@007')
+
+    load_dotenv()
+
+    DB_HOST = os.getenv("DB_HOST")
+    DB_USER = os.getenv("DB_USER")
+    DB_PASSWORD = os.getenv("DB_PASSWORD")
+    DB_NAME = os.getenv("DB_NAME")
+
+    # Step 1: Connect without DB to create it if needed
+    temp_conn = pymysql.connect(
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD
+    )
     temp_cursor = temp_conn.cursor()
-    temp_cursor.execute("CREATE DATABASE IF NOT EXISTS CV")
+    temp_cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
     temp_conn.commit()
     temp_cursor.close()
     temp_conn.close()
 
-    # Step 2: Connect to newly created DB
-    connection = pymysql.connect(host='localhost', user='root', password='Bhakbe@007', db='CV')
+    # Step 2: Connect to the database
+    connection = pymysql.connect(
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        db=DB_NAME
+    )
     cursor = connection.cursor()
 
-    # Step 3: Create tables if not exists
-    create_user_table = """
-    CREATE TABLE IF NOT EXISTS user_data (
-        ID INT NOT NULL AUTO_INCREMENT,
-        Name VARCHAR(500) NOT NULL,
-        Email_ID VARCHAR(500) NOT NULL,
-        resume_score VARCHAR(8) NOT NULL,
-        Timestamp VARCHAR(50) NOT NULL,
-        Page_no VARCHAR(5) NOT NULL,
-        Predicted_Field BLOB NOT NULL,
-        User_level BLOB NOT NULL,
-        Actual_skills BLOB NOT NULL,
-        Recommended_skills BLOB NOT NULL,
-        Recommended_courses BLOB NOT NULL,
-        PRIMARY KEY (ID)
-    );
-    """
-    cursor.execute(create_user_table)
-
-    create_admin_table = """
-    CREATE TABLE IF NOT EXISTS admin_data (
-        ID INT NOT NULL AUTO_INCREMENT,
-        Username VARCHAR(100) NOT NULL UNIQUE,
-        PasswordHash VARCHAR(500) NOT NULL,
-        PRIMARY KEY (ID)
-    );
-    """
-    cursor.execute(create_admin_table)
-
-    create_feedback_table = """
-    CREATE TABLE IF NOT EXISTS feedback (
-        ID INT NOT NULL AUTO_INCREMENT,
-        Name VARCHAR(100),
-        Email VARCHAR(100),
-        OverallExperience INT,
-        LayoutRating INT,
-        UsabilityRating INT,
-        AnalysisRating INT,
-        GeneratorRating INT,
-        PerformanceRating INT,
-        Feedback TEXT,
-        Timestamp VARCHAR(50),
-        PRIMARY KEY(ID)
-    );
-    """
-    cursor.execute(create_feedback_table)
-
-    connection.commit()
     return connection, cursor
 
 def run():
@@ -399,12 +368,19 @@ def run():
                 st.plotly_chart(radar_fig, use_container_width=True)
 
                 # 💾 Insert into database
+                # insert_data(
+                #     resume_data['name'], resume_data['email'], str(resume_score), timestamp,
+                #     str(resume_data['no_of_pages']), reco_field, cand_level, str(resume_data['skills']),
+                #     str(recommended_skills), str(rec_course)
+                # )
+                # connection.commit()
                 insert_data(
+                    cursor, connection,
                     resume_data['name'], resume_data['email'], str(resume_score), timestamp,
                     str(resume_data['no_of_pages']), reco_field, cand_level, str(resume_data['skills']),
                     str(recommended_skills), str(rec_course)
                 )
-                connection.commit()
+
 
                 # 📽️ Videos
                 st.header("📚 **Helpful Resources**")
@@ -669,4 +645,4 @@ def run():
                         st.error("Incorrect username or password.")
                         
                         
-run()
+run() 
