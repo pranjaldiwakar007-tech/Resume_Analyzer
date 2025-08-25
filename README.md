@@ -134,5 +134,6 @@ This project is open-source. Feel free to use, modify, and distribute.
 🔹 Author
 
 Pranjal Diwakar
-LinkedIn
+LinkedIn: https://www.linkedin.com/in/pranjaldiwakar007
  | GitHub
+
